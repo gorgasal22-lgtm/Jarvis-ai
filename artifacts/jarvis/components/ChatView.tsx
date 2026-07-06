@@ -25,11 +25,81 @@ interface Props {
   onLogout: () => void;
 }
 
-function msToHm(ms: number): string {
+// ── Language support ───────────────────────────────────────────────────────────
+type Lang = 'ka' | 'en' | 'ru';
+const LANGS: Lang[] = ['ka', 'en', 'ru'];
+const FLAG_EMOJI: Record<Lang, string> = { ka: '🇬🇪', en: '🇺🇸', ru: '🇷🇺' };
+
+const T: Record<Lang, {
+  newChat: string; jarvisStory: string; nightDay: string; logout: string;
+  greeting: string; placeholder: string; collapse: string; menu: string;
+  uploadFile: string; switchLang: string;
+  paywallTitle: string; paywallSub: string;
+  paywallTimer: (hm: string, limit: number) => string;
+  planProFeature: string; planMaxFeature: string; perMonth: string;
+  subscribeMsg: (plan: string, price: string) => string;
+  errorMsg: string; edgeFallback: (detail: string) => string;
+  storyQuestion: string; storyAnswer: string;
+  hSuffix: string; mSuffix: string;
+}> = {
+  ka: {
+    newChat: 'ახალი ჩატი', jarvisStory: 'ჯარვისის შექმნის ისტორია',
+    nightDay: 'ღამე / დღე', logout: 'გამოსვლა', greeting: 'Jarvis-ი გისმენთ',
+    placeholder: 'დაწერეთ შეტყობინება...', collapse: 'ჩაკეცვა', menu: 'მენიუ',
+    uploadFile: 'ფაილის ატვირთვა', switchLang: 'ენის შეცვლა',
+    paywallTitle: 'უფასო მცდელობები ამოიწურა',
+    paywallSub: 'გააგრძელეთ შეუზღუდავად Pro ან Max გეგმით',
+    paywallTimer: (hm, limit) => `ან დაელოდეთ ${hm} — კიდევ ${limit} უფასო მცდელობა`,
+    planProFeature: 'შეუზღუდავი შეტყობინებები', planMaxFeature: 'შეუზღუდავი + პრიორიტეტი',
+    perMonth: '/ თვე',
+    subscribeMsg: (plan, price) => `გადახდის გვერდზე გადამისამართება... ₾${price}/თვე — ${plan} გეგმა`,
+    errorMsg: 'შეცდომა მოხდა. სცადეთ ხელახლა.',
+    edgeFallback: (d) => `Edge Function ჯერ არ არის deploy-ირებული. გთხოვთ გამართოთ Supabase Edge Function "jarvis-chat". დეტალები: ${d}`,
+    storyQuestion: 'მომიყევი ჯარვისის შექმნის ისტორია',
+    storyAnswer: 'როდესაც მსოფლიოს უმსხვილესი კომპანიები ხელოვნურ ინტელექტში მილიარდებს დებდნენ, პატარა გუნდმა საქართველოში გადაწყვიტა: ჩვენს ქვეყანასაც უნდა ჰქონდეს საკუთარი, ქართულ ენაზე მოაზროვნე AI ასისტენტი.\n\nასე დაიბადა JARVIS — საქართველოს პირველი AI ასისტენტი, რომელიც ქართულ კულტურას, ენას და კონტექსტს ნამდვილად ესმის.',
+    hSuffix: ' სთ ', mSuffix: ' წთ',
+  },
+  en: {
+    newChat: 'New Chat', jarvisStory: 'The Story of JARVIS',
+    nightDay: 'Night / Day', logout: 'Log Out', greeting: 'JARVIS is listening',
+    placeholder: 'Type a message...', collapse: 'Collapse', menu: 'Menu',
+    uploadFile: 'Upload file', switchLang: 'Switch language',
+    paywallTitle: 'Free attempts exhausted',
+    paywallSub: 'Continue without limits with Pro or Max plan',
+    paywallTimer: (hm, limit) => `Or wait ${hm} — ${limit} more free attempts`,
+    planProFeature: 'Unlimited messages', planMaxFeature: 'Unlimited + priority',
+    perMonth: '/ mo',
+    subscribeMsg: (plan, price) => `Redirecting to payment... ₾${price}/mo — ${plan} plan`,
+    errorMsg: 'An error occurred. Please try again.',
+    edgeFallback: (d) => `Edge Function not deployed yet. Please set up Supabase Edge Function "jarvis-chat". Details: ${d}`,
+    storyQuestion: 'Tell me the story of how JARVIS was created',
+    storyAnswer: "While the world's largest companies were pouring billions into artificial intelligence, a small team in Georgia decided: our country deserves its own AI assistant that truly thinks in Georgian.\n\nAnd so JARVIS was born — Georgia's first AI assistant that genuinely understands Georgian culture, language, and context.",
+    hSuffix: 'h ', mSuffix: 'm',
+  },
+  ru: {
+    newChat: 'Новый чат', jarvisStory: 'История создания JARVIS',
+    nightDay: 'Ночь / День', logout: 'Выйти', greeting: 'JARVIS слушает',
+    placeholder: 'Введите сообщение...', collapse: 'Свернуть', menu: 'Меню',
+    uploadFile: 'Прикрепить файл', switchLang: 'Сменить язык',
+    paywallTitle: 'Бесплатные попытки исчерпаны',
+    paywallSub: 'Продолжайте без ограничений с планом Pro или Max',
+    paywallTimer: (hm, limit) => `Или подождите ${hm} — ещё ${limit} бесплатных попыток`,
+    planProFeature: 'Неограниченные сообщения', planMaxFeature: 'Неограниченно + приоритет',
+    perMonth: '/ мес',
+    subscribeMsg: (plan, price) => `Перенаправление на оплату... ₾${price}/мес — план ${plan}`,
+    errorMsg: 'Произошла ошибка. Попробуйте ещё раз.',
+    edgeFallback: (d) => `Edge Function ещё не развёрнута. Настройте Supabase Edge Function "jarvis-chat". Подробности: ${d}`,
+    storyQuestion: 'Расскажи историю создания JARVIS',
+    storyAnswer: 'Пока крупнейшие компании мира вкладывали миллиарды в искусственный интеллект, небольшая команда в Грузии решила: у нашей страны тоже должен быть собственный ИИ-ассистент, который по-настоящему думает по-грузински.\n\nТак родился JARVIS — первый ИИ-ассистент Грузии, который действительно понимает грузинскую культуру, язык и контекст.',
+    hSuffix: 'ч ', mSuffix: 'м',
+  },
+};
+
+function msToHm(ms: number, lang: Lang): string {
   const totalMin = Math.max(0, Math.ceil(ms / 60000));
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
-  return (h > 0 ? h + ' სთ ' : '') + m + ' წთ';
+  return (h > 0 ? h + T[lang].hSuffix : '') + m + T[lang].mSuffix;
 }
 
 export default function ChatView({ user, onLogout }: Props) {
@@ -43,6 +113,7 @@ export default function ChatView({ user, onLogout }: Props) {
   const [paywall, setPaywall] = useState<PaywallState | null>(null);
   const [inputText, setInputText] = useState('');
   const [isLight, setIsLight] = useState(false);
+  const [lang, setLang] = useState<Lang>('ka');
 
   // ── Non-reactive refs (preserve exactly from original) ────────────────────
   const conversationHistory = useRef<{ role: string; content: string }[]>([]);
@@ -52,14 +123,25 @@ export default function ChatView({ user, onLogout }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const msgIdCounter = useRef(0);
 
-  // ── Theme init ────────────────────────────────────────────────────────────
+  // ── Theme + lang init ─────────────────────────────────────────────────────
   useEffect(() => {
     const saved = localStorage.getItem('jarvis_theme');
     if (saved === 'light') {
       setIsLight(true);
       document.body.classList.add('light');
     }
+    const savedLang = localStorage.getItem('jarvis_lang') as Lang | null;
+    if (savedLang && LANGS.includes(savedLang)) setLang(savedLang);
   }, []);
+
+  // ── Cycle language ────────────────────────────────────────────────────────
+  function cycleLanguage() {
+    setLang((prev) => {
+      const next = LANGS[(LANGS.indexOf(prev) + 1) % LANGS.length];
+      localStorage.setItem('jarvis_lang', next);
+      return next;
+    });
+  }
 
   // ── Auto-scroll on new messages / typing ──────────────────────────────────
   useEffect(() => {
@@ -126,12 +208,9 @@ export default function ChatView({ user, onLogout }: Props) {
   function loadJarvisStory() {
     startNewChat();
     setTimeout(() => {
-      addMsg('მომიყევი ჯარვისის შექმნის ისტორია', true);
+      addMsg(T[lang].storyQuestion, true);
       setTimeout(() => {
-        addMsg(
-          'როდესაც მსოფლიოს უმსხვილესი კომპანიები ხელოვნურ ინტელექტში მილიარდებს დებდნენ, პატარა გუნდმა საქართველოში გადაწყვიტა: ჩვენს ქვეყანასაც უნდა ჰქონდეს საკუთარი, ქართულ ენაზე მოაზროვნე AI ასისტენტი.\n\nასე დაიბადა JARVIS — საქართველოს პირველი AI ასისტენტი, რომელიც ქართულ კულტურას, ენას და კონტექსტს ნამდვილად ესმის.',
-          false
-        );
+        addMsg(T[lang].storyAnswer, false);
       }, 600);
     }, 0);
     if (window.innerWidth <= 860) setSidebarCollapsed(true);
@@ -212,14 +291,7 @@ export default function ChatView({ user, onLogout }: Props) {
       },
       { onConflict: 'user_id' }
     );
-    addMsg(
-      'გადახდის გვერდზე გადამისამართება... ₾' +
-        (plan === 'max' ? '40' : '20') +
-        '/თვე — ' +
-        plan.toUpperCase() +
-        ' გეგმა',
-      false
-    );
+    addMsg(T[lang].subscribeMsg(plan.toUpperCase(), plan === 'max' ? '40' : '20'), false);
     // TODO: redirect to payment URL (Stripe / BOG Pay) when ready
     // window.location.href = paymentUrls[plan];
   }
@@ -297,9 +369,7 @@ export default function ChatView({ user, onLogout }: Props) {
       } catch (apiErr: unknown) {
         const msg = apiErr instanceof Error ? apiErr.message : String(apiErr);
         console.warn('Edge Function not deployed yet, using fallback:', msg);
-        reply =
-          'Edge Function ჯერ არ არის deploy-ირებული. გთხოვთ გამართოთ Supabase Edge Function "jarvis-chat". დეტალები: ' +
-          msg;
+        reply = T[lang].edgeFallback(msg);
       }
 
       setIsTyping(false);
@@ -319,7 +389,7 @@ export default function ChatView({ user, onLogout }: Props) {
     } catch (err: unknown) {
       setIsTyping(false);
       const msg = err instanceof Error ? err.message : String(err);
-      addMsg('შეცდომა მოხდა. სცადეთ ხელახლა. (' + msg + ')', false);
+      addMsg(T[lang].errorMsg + ' (' + msg + ')', false);
       conversationHistory.current.pop();
     } finally {
       isSending.current = false;
@@ -358,7 +428,7 @@ export default function ChatView({ user, onLogout }: Props) {
         <div className="sidebar-top">
           <button
             className="icon-btn"
-            title="ჩაკეცვა"
+            title={T[lang].collapse}
             onClick={() => setSidebarCollapsed(true)}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -379,7 +449,7 @@ export default function ChatView({ user, onLogout }: Props) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          ახალი ჩატი
+          {T[lang].newChat}
         </button>
 
         <div className="chat-history">
@@ -387,14 +457,14 @@ export default function ChatView({ user, onLogout }: Props) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
-            ჯარვისის შექმნის ისტორია
+            {T[lang].jarvisStory}
           </div>
         </div>
 
         <div className="sidebar-bottom">
           {/* Theme toggle */}
           <div className="theme-toggle">
-            <span className="label ka">ღამე / დღე</span>
+            <span className="label ka">{T[lang].nightDay}</span>
             <div
               className={`daynight-toggle${isLight ? ' is-light' : ''}`}
               onClick={toggleTheme}
@@ -426,7 +496,7 @@ export default function ChatView({ user, onLogout }: Props) {
               <polyline points="16 17 21 12 16 7" />
               <line x1="21" y1="12" x2="9" y2="12" />
             </svg>
-            გამოსვლა
+            {T[lang].logout}
           </button>
         </div>
       </div>
@@ -439,7 +509,7 @@ export default function ChatView({ user, onLogout }: Props) {
             {/* Hamburger — always visible on mobile (hidden on desktop via CSS) */}
             <button
               className="icon-btn mobile-hamburger"
-              aria-label="მენიუ"
+              aria-label={T[lang].menu}
               onClick={() => setSidebarCollapsed((prev) => !prev)}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -452,7 +522,20 @@ export default function ChatView({ user, onLogout }: Props) {
               JARVIS<span className="ai-badge" style={{ fontSize: '12px' }}>A.I</span>
             </div>
           </div>
-          <GeorgianFlag width={30} height={21} />
+          <button
+            onClick={cycleLanguage}
+            title={T[lang].switchLang}
+            style={{
+              background: 'none', border: 'none', cursor: 'pointer',
+              fontSize: '22px', lineHeight: 1, padding: '2px 4px',
+              borderRadius: '6px', transition: 'transform 0.15s',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.2)')}
+            onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+            aria-label={T[lang].switchLang}
+          >
+            {FLAG_EMOJI[lang]}
+          </button>
         </div>
 
         {/* Scroll area */}
@@ -461,7 +544,7 @@ export default function ChatView({ user, onLogout }: Props) {
           {isEmpty && !paywall && (
             <div className="chat-empty">
               <GeorgianFlag width={64} height={46} className="empty-flag" />
-              <div className="empty-greeting ka">Jarvis-ი გისმენთ</div>
+              <div className="empty-greeting ka">{T[lang].greeting}</div>
             </div>
           )}
 
@@ -485,22 +568,22 @@ export default function ChatView({ user, onLogout }: Props) {
             {/* Paywall card */}
             {paywall && (
               <div className="paywall-card">
-                <div className="paywall-title ka">უფასო მცდელობები ამოიწურა</div>
-                <div className="paywall-sub ka">გააგრძელეთ შეუზღუდავად Pro ან Max გეგმით</div>
+                <div className="paywall-title ka">{T[lang].paywallTitle}</div>
+                <div className="paywall-sub ka">{T[lang].paywallSub}</div>
                 <div className="paywall-plans">
                   <div className="paywall-plan" onClick={() => subscribe('pro')}>
                     <div className="name ka">Pro</div>
-                    <div className="price">₾20 / თვე</div>
-                    <div className="features ka">შეუზღუდავი შეტყობინებები</div>
+                    <div className="price">₾20 {T[lang].perMonth}</div>
+                    <div className="features ka">{T[lang].planProFeature}</div>
                   </div>
                   <div className="paywall-plan" onClick={() => subscribe('max')}>
                     <div className="name ka">Max</div>
-                    <div className="price">₾40 / თვე</div>
-                    <div className="features ka">შეუზღუდავი + პრიორიტეტი</div>
+                    <div className="price">₾40 {T[lang].perMonth}</div>
+                    <div className="features ka">{T[lang].planMaxFeature}</div>
                   </div>
                 </div>
                 <div className="paywall-timer ka">
-                  ან დაელოდეთ {msToHm(paywall.remain)} — კიდევ {FREE_LIMIT} უფასო მცდელობა
+                  {T[lang].paywallTimer(msToHm(paywall.remain, lang), FREE_LIMIT)}
                 </div>
               </div>
             )}
@@ -524,7 +607,7 @@ export default function ChatView({ user, onLogout }: Props) {
             <button
               type="button"
               className="attach-btn"
-              title="ფაილის ატვირთვა"
+              title={T[lang].uploadFile}
               onClick={() => fileInputRef.current?.click()}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -543,7 +626,7 @@ export default function ChatView({ user, onLogout }: Props) {
               type="text"
               className="chat-input ka"
               ref={chatInputRef}
-              placeholder="დაწერეთ შეტყობინება..."
+              placeholder={T[lang].placeholder}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={(e) => {
