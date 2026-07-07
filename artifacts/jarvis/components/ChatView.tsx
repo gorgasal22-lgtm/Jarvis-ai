@@ -505,33 +505,85 @@ export default function ChatView({ user, onLogout }: Props) {
       <div className="chat-main">
         {/* Topbar */}
         <div className="chat-topbar">
+          {/* Left vine ornament */}
+          <div className="topbar-vine topbar-vine--left" aria-hidden="true">
+            <svg viewBox="0 0 96 60" fill="none" xmlns="http://www.w3.org/2000/svg" width="96" height="60">
+              <path d="M4 58 C14 44 0 30 16 18 C26 10 36 20 24 32 C18 38 10 34 14 24" stroke="#d4af37" strokeWidth="1.3" strokeLinecap="round" fill="none" opacity="0.75"/>
+              <path d="M16 18 C12 8 22 3 28 11" stroke="#d4af37" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity="0.65"/>
+              <circle cx="28" cy="12" r="2.3" fill="#d4af37" opacity="0.72"/>
+              <circle cx="23" cy="17" r="2.3" fill="#d4af37" opacity="0.72"/>
+              <circle cx="33" cy="17" r="2.3" fill="#d4af37" opacity="0.72"/>
+              <circle cx="28" cy="22" r="2.3" fill="#d4af37" opacity="0.62"/>
+              <path d="M8 42 C12 34 22 38 18 48" stroke="#d4af37" strokeWidth="1.0" strokeLinecap="round" fill="none" opacity="0.45"/>
+              <path d="M20 50 C24 44 30 46 28 54" stroke="#d4af37" strokeWidth="0.9" strokeLinecap="round" fill="none" opacity="0.35"/>
+            </svg>
+          </div>
+
+          {/* Right vine ornament */}
+          <div className="topbar-vine topbar-vine--right" aria-hidden="true">
+            <svg viewBox="0 0 150 60" fill="none" xmlns="http://www.w3.org/2000/svg" width="150" height="60">
+              {/* Main large leaf */}
+              <path d="M148 55 C132 42 110 34 100 18 C95 9 104 2 113 7 C122 13 123 28 114 40 C108 47 100 47 96 42" stroke="#d4af37" strokeWidth="1.4" strokeLinecap="round" fill="none" opacity="0.8"/>
+              {/* Leaf vein center */}
+              <path d="M113 7 C109 20 103 32 96 42" stroke="#d4af37" strokeWidth="0.8" fill="none" opacity="0.6"/>
+              {/* Leaf side veins */}
+              <path d="M110 14 C106 18 103 23 101 30" stroke="#d4af37" strokeWidth="0.65" fill="none" opacity="0.5"/>
+              <path d="M115 22 C110 25 107 30 106 37" stroke="#d4af37" strokeWidth="0.65" fill="none" opacity="0.5"/>
+              <path d="M118 32 C113 34 111 39 111 44" stroke="#d4af37" strokeWidth="0.65" fill="none" opacity="0.45"/>
+              {/* Tendrils */}
+              <path d="M138 52 C142 45 148 48 146 41" stroke="#d4af37" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity="0.6"/>
+              <path d="M128 57 C126 50 132 44 138 47" stroke="#d4af37" strokeWidth="1.0" strokeLinecap="round" fill="none" opacity="0.55"/>
+              <path d="M120 54 C122 46 128 47 126 55" stroke="#d4af37" strokeWidth="0.9" strokeLinecap="round" fill="none" opacity="0.45"/>
+              {/* Connecting vine */}
+              <path d="M148 55 C140 50 130 52 120 54 C110 56 105 54 96 48" stroke="#d4af37" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity="0.5"/>
+              {/* Small secondary leaf */}
+              <path d="M92 38 C86 32 82 22 88 16 C93 11 100 16 97 26 C95 32 91 35 88 33" stroke="#d4af37" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity="0.65"/>
+              <path d="M88 16 C90 22 92 30 92 38" stroke="#d4af37" strokeWidth="0.65" fill="none" opacity="0.5"/>
+              {/* Small grape cluster */}
+              <circle cx="80" cy="20" r="2.1" fill="#d4af37" opacity="0.68"/>
+              <circle cx="76" cy="25" r="2.1" fill="#d4af37" opacity="0.68"/>
+              <circle cx="84" cy="25" r="2.1" fill="#d4af37" opacity="0.68"/>
+              <circle cx="80" cy="30" r="2.1" fill="#d4af37" opacity="0.58"/>
+            </svg>
+          </div>
+
+          {/* Content layer */}
           <div className="topbar-left">
-            {/* Hamburger — always visible on mobile (hidden on desktop via CSS) */}
+            {/* Hamburger */}
             <button
-              className="icon-btn mobile-hamburger"
+              className="icon-btn mobile-hamburger topbar-hamburger"
               aria-label={T[lang].menu}
               onClick={() => setSidebarCollapsed((prev) => !prev)}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <line x1="4" y1="7" x2="20" y2="7" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <line x1="4" y1="17" x2="20" y2="17" />
+              <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round">
+                <line x1="4" y1="7" x2="20" y2="7" stroke="#d4af37"/>
+                <line x1="4" y1="12" x2="20" y2="12" stroke="#d4af37"/>
+                <line x1="4" y1="17" x2="20" y2="17" stroke="#d4af37"/>
               </svg>
             </button>
+            {/* Grape bunch icon */}
+            <svg className="topbar-grape-icon" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M14 2 C14 5 16 7 15.5 10" stroke="#d4af37" strokeWidth="1.4" strokeLinecap="round"/>
+              <path d="M14 2 C10 -1 7 3 9.5 7" stroke="#d4af37" strokeWidth="1.2" strokeLinecap="round"/>
+              <circle cx="14" cy="13" r="3.2" fill="#d4af37"/>
+              <circle cx="9.5" cy="18.5" r="3.2" fill="#d4af37"/>
+              <circle cx="18.5" cy="18.5" r="3.2" fill="#d4af37"/>
+              <circle cx="5.5" cy="24" r="3.2" fill="#d4af37"/>
+              <circle cx="14" cy="24" r="3.2" fill="#d4af37"/>
+              <circle cx="22.5" cy="24" r="3.2" fill="#d4af37"/>
+              <circle cx="9.5" cy="29.5" r="3.2" fill="#d4af37"/>
+              <circle cx="18.5" cy="29.5" r="3.2" fill="#d4af37"/>
+            </svg>
             <div className="brand-wordmark" style={{ fontSize: '15px' }}>
               JARVIS<span className="ai-badge" style={{ fontSize: '12px' }}>A.I</span>
             </div>
           </div>
+
+          {/* Flag / language button */}
           <button
             onClick={cycleLanguage}
             title={T[lang].switchLang}
-            style={{
-              background: 'none', border: 'none', cursor: 'pointer',
-              fontSize: '22px', lineHeight: 1, padding: '2px 4px',
-              borderRadius: '6px', transition: 'transform 0.15s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.2)')}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+            className="topbar-lang-btn"
             aria-label={T[lang].switchLang}
           >
             {FLAG_EMOJI[lang]}
