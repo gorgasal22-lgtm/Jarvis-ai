@@ -505,49 +505,73 @@ export default function ChatView({ user, onLogout }: Props) {
       <div className="chat-main">
         {/* Topbar */}
         <div className="chat-topbar">
-          {/* Left vine ornament */}
+
+          {/* ── Left vine ornament ── */}
           <div className="topbar-vine topbar-vine--left" aria-hidden="true">
-            <svg viewBox="0 0 96 60" fill="none" xmlns="http://www.w3.org/2000/svg" width="96" height="60">
-              <path d="M4 58 C14 44 0 30 16 18 C26 10 36 20 24 32 C18 38 10 34 14 24" stroke="#d4af37" strokeWidth="1.3" strokeLinecap="round" fill="none" opacity="0.75"/>
-              <path d="M16 18 C12 8 22 3 28 11" stroke="#d4af37" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity="0.65"/>
-              <circle cx="28" cy="12" r="2.3" fill="#d4af37" opacity="0.72"/>
-              <circle cx="23" cy="17" r="2.3" fill="#d4af37" opacity="0.72"/>
-              <circle cx="33" cy="17" r="2.3" fill="#d4af37" opacity="0.72"/>
-              <circle cx="28" cy="22" r="2.3" fill="#d4af37" opacity="0.62"/>
-              <path d="M8 42 C12 34 22 38 18 48" stroke="#d4af37" strokeWidth="1.0" strokeLinecap="round" fill="none" opacity="0.45"/>
-              <path d="M20 50 C24 44 30 46 28 54" stroke="#d4af37" strokeWidth="0.9" strokeLinecap="round" fill="none" opacity="0.35"/>
-            </svg>
-          </div>
-
-          {/* Right vine ornament */}
-          <div className="topbar-vine topbar-vine--right" aria-hidden="true">
-            <svg viewBox="0 0 150 60" fill="none" xmlns="http://www.w3.org/2000/svg" width="150" height="60">
-              {/* Main large leaf */}
-              <path d="M148 55 C132 42 110 34 100 18 C95 9 104 2 113 7 C122 13 123 28 114 40 C108 47 100 47 96 42" stroke="#d4af37" strokeWidth="1.4" strokeLinecap="round" fill="none" opacity="0.8"/>
-              {/* Leaf vein center */}
-              <path d="M113 7 C109 20 103 32 96 42" stroke="#d4af37" strokeWidth="0.8" fill="none" opacity="0.6"/>
+            <svg viewBox="0 0 130 66" fill="none" xmlns="http://www.w3.org/2000/svg" width="130" height="66">
+              {/* Main stem from bottom-left sweeping up-right */}
+              <path d="M2 64 C16 56 28 46 40 34 C50 24 58 16 70 10" stroke="#b8860b" strokeWidth="1.8" strokeLinecap="round" fill="none"/>
+              {/* Large upper leaf */}
+              <path d="M70 10 C76 2 90 -2 98 6 C106 14 102 28 92 32 C82 36 70 28 70 10Z" stroke="#b8860b" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
+              {/* Leaf midrib */}
+              <path d="M70 10 C80 18 88 24 96 28" stroke="#b8860b" strokeWidth="0.9" fill="none" opacity="0.8"/>
               {/* Leaf side veins */}
-              <path d="M110 14 C106 18 103 23 101 30" stroke="#d4af37" strokeWidth="0.65" fill="none" opacity="0.5"/>
-              <path d="M115 22 C110 25 107 30 106 37" stroke="#d4af37" strokeWidth="0.65" fill="none" opacity="0.5"/>
-              <path d="M118 32 C113 34 111 39 111 44" stroke="#d4af37" strokeWidth="0.65" fill="none" opacity="0.45"/>
-              {/* Tendrils */}
-              <path d="M138 52 C142 45 148 48 146 41" stroke="#d4af37" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity="0.6"/>
-              <path d="M128 57 C126 50 132 44 138 47" stroke="#d4af37" strokeWidth="1.0" strokeLinecap="round" fill="none" opacity="0.55"/>
-              <path d="M120 54 C122 46 128 47 126 55" stroke="#d4af37" strokeWidth="0.9" strokeLinecap="round" fill="none" opacity="0.45"/>
-              {/* Connecting vine */}
-              <path d="M148 55 C140 50 130 52 120 54 C110 56 105 54 96 48" stroke="#d4af37" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity="0.5"/>
-              {/* Small secondary leaf */}
-              <path d="M92 38 C86 32 82 22 88 16 C93 11 100 16 97 26 C95 32 91 35 88 33" stroke="#d4af37" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity="0.65"/>
-              <path d="M88 16 C90 22 92 30 92 38" stroke="#d4af37" strokeWidth="0.65" fill="none" opacity="0.5"/>
-              {/* Small grape cluster */}
-              <circle cx="80" cy="20" r="2.1" fill="#d4af37" opacity="0.68"/>
-              <circle cx="76" cy="25" r="2.1" fill="#d4af37" opacity="0.68"/>
-              <circle cx="84" cy="25" r="2.1" fill="#d4af37" opacity="0.68"/>
-              <circle cx="80" cy="30" r="2.1" fill="#d4af37" opacity="0.58"/>
+              <path d="M76 16 C80 18 84 17 88 14" stroke="#b8860b" strokeWidth="0.7" fill="none" opacity="0.7"/>
+              <path d="M78 22 C82 23 86 22 90 20" stroke="#b8860b" strokeWidth="0.7" fill="none" opacity="0.7"/>
+              <path d="M80 27 C84 27 88 26 92 25" stroke="#b8860b" strokeWidth="0.65" fill="none" opacity="0.6"/>
+              {/* Small secondary leaf on stem */}
+              <path d="M42 34 C34 28 26 32 26 42 C26 50 36 52 42 46 C46 42 46 38 42 34Z" stroke="#b8860b" strokeWidth="1.2" strokeLinecap="round" fill="none"/>
+              <path d="M42 34 C36 40 32 44 30 50" stroke="#b8860b" strokeWidth="0.75" fill="none" opacity="0.7"/>
+              {/* Curling tendril at bottom */}
+              <path d="M18 52 C14 44 6 46 4 54 C2 62 10 66 16 60" stroke="#b8860b" strokeWidth="1.1" strokeLinecap="round" fill="none"/>
+              {/* Small tendril off stem */}
+              <path d="M56 22 C60 14 68 14 68 22" stroke="#b8860b" strokeWidth="0.9" strokeLinecap="round" fill="none" opacity="0.7"/>
             </svg>
           </div>
 
-          {/* Content layer */}
+          {/* ── Right vine ornament ── */}
+          <div className="topbar-vine topbar-vine--right" aria-hidden="true">
+            <svg viewBox="0 0 190 66" fill="none" xmlns="http://www.w3.org/2000/svg" width="190" height="66">
+              {/* Main stem from left sweeping right */}
+              <path d="M0 60 C24 56 46 52 62 44" stroke="#b8860b" strokeWidth="1.8" strokeLinecap="round" fill="none"/>
+              {/* Branch up to main leaf */}
+              <path d="M62 44 C72 32 82 20 94 12" stroke="#b8860b" strokeWidth="1.6" strokeLinecap="round" fill="none"/>
+              {/* Upper-right branch */}
+              <path d="M94 12 C108 6 126 4 144 8" stroke="#b8860b" strokeWidth="1.3" strokeLinecap="round" fill="none"/>
+              {/* ── 5-lobed grapevine leaf ── */}
+              {/* Center top lobe */}
+              <path d="M94 12 C98 2 110 -2 118 6 C126 14 120 26 110 28" stroke="#b8860b" strokeWidth="1.4" strokeLinecap="round" fill="none"/>
+              {/* Upper-right lobe */}
+              <path d="M118 6 C128 -2 144 0 148 10 C152 20 142 30 132 28" stroke="#b8860b" strokeWidth="1.3" strokeLinecap="round" fill="none"/>
+              {/* Lower-right lobe */}
+              <path d="M132 28 C140 34 148 40 148 50 C148 58 138 62 130 56 C122 50 122 40 128 34" stroke="#b8860b" strokeWidth="1.2" strokeLinecap="round" fill="none"/>
+              {/* Upper-left lobe */}
+              <path d="M94 12 C84 4 72 6 70 16 C68 26 78 34 88 30" stroke="#b8860b" strokeWidth="1.3" strokeLinecap="round" fill="none"/>
+              {/* Lower-left lobe */}
+              <path d="M88 30 C80 36 76 46 80 54 C84 62 96 62 100 54 C104 46 100 36 94 32" stroke="#b8860b" strokeWidth="1.2" strokeLinecap="round" fill="none"/>
+              {/* Leaf veins — midrib */}
+              <path d="M94 12 C100 22 106 30 110 40 C112 48 108 54 100 56" stroke="#b8860b" strokeWidth="0.9" fill="none" opacity="0.75"/>
+              {/* Left side veins */}
+              <path d="M94 20 C88 24 84 28 82 34" stroke="#b8860b" strokeWidth="0.7" fill="none" opacity="0.65"/>
+              <path d="M96 28 C90 32 88 36 88 42" stroke="#b8860b" strokeWidth="0.7" fill="none" opacity="0.65"/>
+              {/* Right side veins */}
+              <path d="M100 18 C106 22 110 26 112 32" stroke="#b8860b" strokeWidth="0.7" fill="none" opacity="0.65"/>
+              <path d="M104 26 C110 30 114 34 116 40" stroke="#b8860b" strokeWidth="0.7" fill="none" opacity="0.65"/>
+              {/* Small grape cluster lower-left */}
+              <circle cx="42" cy="52" r="3.4" fill="#b8860b" opacity="0.8"/>
+              <circle cx="50" cy="47" r="3.4" fill="#b8860b" opacity="0.8"/>
+              <circle cx="58" cy="52" r="3.4" fill="#b8860b" opacity="0.8"/>
+              <circle cx="50" cy="57" r="3.4" fill="#b8860b" opacity="0.75"/>
+              <circle cx="42" cy="44" r="3.0" fill="#b8860b" opacity="0.7"/>
+              <circle cx="58" cy="44" r="3.0" fill="#b8860b" opacity="0.7"/>
+              {/* Tendrils at right edge */}
+              <path d="M144 8 C154 2 168 4 172 14 C174 22 168 28 162 24" stroke="#b8860b" strokeWidth="1.1" strokeLinecap="round" fill="none"/>
+              <path d="M158 10 C164 2 178 2 182 12" stroke="#b8860b" strokeWidth="0.9" strokeLinecap="round" fill="none"/>
+              <path d="M168 18 C174 12 184 14 186 22" stroke="#b8860b" strokeWidth="0.8" strokeLinecap="round" fill="none"/>
+            </svg>
+          </div>
+
+          {/* ── Content layer ── */}
           <div className="topbar-left">
             {/* Hamburger */}
             <button
@@ -555,38 +579,71 @@ export default function ChatView({ user, onLogout }: Props) {
               aria-label={T[lang].menu}
               onClick={() => setSidebarCollapsed((prev) => !prev)}
             >
-              <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round">
-                <line x1="4" y1="7" x2="20" y2="7" stroke="#d4af37"/>
-                <line x1="4" y1="12" x2="20" y2="12" stroke="#d4af37"/>
-                <line x1="4" y1="17" x2="20" y2="17" stroke="#d4af37"/>
+              <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.3" strokeLinecap="round">
+                <line x1="3" y1="7" x2="21" y2="7" stroke="#c09020"/>
+                <line x1="3" y1="12" x2="21" y2="12" stroke="#c09020"/>
+                <line x1="3" y1="17" x2="21" y2="17" stroke="#c09020"/>
               </svg>
             </button>
+
             {/* Grape bunch icon */}
-            <svg className="topbar-grape-icon" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M14 2 C14 5 16 7 15.5 10" stroke="#d4af37" strokeWidth="1.4" strokeLinecap="round"/>
-              <path d="M14 2 C10 -1 7 3 9.5 7" stroke="#d4af37" strokeWidth="1.2" strokeLinecap="round"/>
-              <circle cx="14" cy="13" r="3.2" fill="#d4af37"/>
-              <circle cx="9.5" cy="18.5" r="3.2" fill="#d4af37"/>
-              <circle cx="18.5" cy="18.5" r="3.2" fill="#d4af37"/>
-              <circle cx="5.5" cy="24" r="3.2" fill="#d4af37"/>
-              <circle cx="14" cy="24" r="3.2" fill="#d4af37"/>
-              <circle cx="22.5" cy="24" r="3.2" fill="#d4af37"/>
-              <circle cx="9.5" cy="29.5" r="3.2" fill="#d4af37"/>
-              <circle cx="18.5" cy="29.5" r="3.2" fill="#d4af37"/>
+            <svg className="topbar-grape-icon" viewBox="0 0 32 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              {/* Stem */}
+              <path d="M16 2 C16 6 18 9 17 13" stroke="#c09020" strokeWidth="1.7" strokeLinecap="round"/>
+              {/* Leaf tendril */}
+              <path d="M16 2 C11 -2 7 4 11 9" stroke="#c09020" strokeWidth="1.4" strokeLinecap="round"/>
+              {/* Row 1 */}
+              <circle cx="16" cy="17" r="4.2" fill="#c09020"/>
+              {/* Row 2 */}
+              <circle cx="10.5" cy="23.2" r="4.2" fill="#c09020"/>
+              <circle cx="21.5" cy="23.2" r="4.2" fill="#c09020"/>
+              {/* Row 3 */}
+              <circle cx="5.5" cy="29.5" r="4.2" fill="#c09020"/>
+              <circle cx="16" cy="29.5" r="4.2" fill="#c09020"/>
+              <circle cx="26.5" cy="29.5" r="4.2" fill="#c09020"/>
+              {/* Row 4 */}
+              <circle cx="10.5" cy="35.7" r="4.2" fill="#c09020"/>
+              <circle cx="21.5" cy="35.7" r="4.2" fill="#c09020"/>
+              {/* Row 5 */}
+              <circle cx="16" cy="42" r="4.2" fill="#c09020"/>
             </svg>
-            <div className="brand-wordmark" style={{ fontSize: '15px' }}>
-              JARVIS<span className="ai-badge" style={{ fontSize: '12px' }}>A.I</span>
+
+            <div className="brand-wordmark">
+              JARVIS<span className="ai-badge">A.I</span>
             </div>
           </div>
 
-          {/* Flag / language button */}
+          {/* ── Flag / language button — circular badge ── */}
           <button
             onClick={cycleLanguage}
             title={T[lang].switchLang}
-            className="topbar-lang-btn"
+            className="topbar-flag-btn"
             aria-label={T[lang].switchLang}
           >
-            {FLAG_EMOJI[lang]}
+            {lang === 'ka' ? (
+              /* Georgian flag — flat SVG in circle */
+              <svg viewBox="0 0 30 30" width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                <rect width="30" height="30" fill="white"/>
+                {/* Main horizontal bar */}
+                <rect x="0" y="12" width="30" height="6" fill="#C8102E"/>
+                {/* Main vertical bar */}
+                <rect x="12" y="0" width="6" height="30" fill="#C8102E"/>
+                {/* Top-left small cross */}
+                <rect x="1.5" y="4.5" width="7" height="2" fill="#C8102E"/>
+                <rect x="4" y="2" width="2" height="7" fill="#C8102E"/>
+                {/* Top-right small cross */}
+                <rect x="21.5" y="4.5" width="7" height="2" fill="#C8102E"/>
+                <rect x="24" y="2" width="2" height="7" fill="#C8102E"/>
+                {/* Bottom-left small cross */}
+                <rect x="1.5" y="23.5" width="7" height="2" fill="#C8102E"/>
+                <rect x="4" y="21" width="2" height="7" fill="#C8102E"/>
+                {/* Bottom-right small cross */}
+                <rect x="21.5" y="23.5" width="7" height="2" fill="#C8102E"/>
+                <rect x="24" y="21" width="2" height="7" fill="#C8102E"/>
+              </svg>
+            ) : (
+              <span className="topbar-flag-emoji">{FLAG_EMOJI[lang]}</span>
+            )}
           </button>
         </div>
 
