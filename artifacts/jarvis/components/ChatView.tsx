@@ -5,7 +5,6 @@ import type { User } from '@supabase/supabase-js';
 import GeorgianFlag from './GeorgianFlag';
 import {
   getSupabase,
-  JARVIS_FUNCTION_URL,
   FREE_LIMIT,
   RESET_MS,
 } from '@/lib/supabase';
@@ -224,17 +223,17 @@ export default function ChatView({ user, onLogout }: Props) {
     // window.location.href = paymentUrls[plan];
   }
 
-  // ── CALL JARVIS AI (routes through Supabase Edge Function) ───────────────
+  // ── CALL JARVIS AI (Next.js route with smart model routing + prompt caching)
   async function callJarvisAI(session: { access_token: string }) {
-    const response = await fetch(JARVIS_FUNCTION_URL, {
+    const response = await fetch('/api/chat', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        // Token is verified server-side; userId is never trusted from the body
         Authorization: 'Bearer ' + session.access_token,
       },
       body: JSON.stringify({
         messages: conversationHistory.current,
-        userId: user.id,
       }),
     });
 

@@ -100,6 +100,48 @@ export interface Database {
         };
         Relationships: [];
       };
+      profiles: {
+        Row: {
+          id: string;
+          plan: 'pro' | 'max' | null;
+        };
+        Insert: {
+          id: string;
+          plan?: 'pro' | 'max' | null;
+        };
+        Update: {
+          id?: string;
+          plan?: 'pro' | 'max' | null;
+        };
+        Relationships: [];
+      };
+      usage_stats: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          model_used: string;
+          cache_hit: boolean;
+          tokens_saved: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          model_used: string;
+          cache_hit?: boolean;
+          tokens_saved?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string | null;
+          model_used?: string;
+          cache_hit?: boolean;
+          tokens_saved?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

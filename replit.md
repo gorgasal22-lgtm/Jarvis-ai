@@ -1,83 +1,40 @@
-# JARVIS A.I
+# JARVIS AI
 
-A Georgian-language AI chat assistant — Next.js 14 app with Supabase Auth, a free trial paywall, and a Supabase Edge Function that routes all AI calls through Anthropic.
-
-## Run & Operate
-
-- `pnpm --filter @workspace/jarvis run dev` — run the JARVIS frontend (port 3000, webview)
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+საქართველოს პირველი AI ასისტენტი — Next.js 14 + Supabase + Anthropic Claude.
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- **Frontend:** Next.js 14 (App Router), React 18
-- **Auth:** Supabase Auth — Google OAuth + email magic link
-- **DB:** Supabase (PostgreSQL) — tables: `users`, `chat_messages`, `trial_usage`, `subscriptions`
-- **AI:** Anthropic Claude via Supabase Edge Function `Jarvis-chat` (never called directly from client)
-- **Backend API:** Express 5 (shared `api-server` artifact)
-- Build: Next.js / esbuild
+- **Frontend:** Next.js 14 (App Router), React 18, TypeScript — `artifacts/jarvis/`
+- **AI:** Anthropic Claude via `/api/chat` — smart model routing + prompt caching
+- **Auth & DB:** Supabase (Google OAuth + email, PostgreSQL)
+- **Monorepo:** pnpm workspaces
 
-## Where things live
+## How to run
 
-```
-artifacts/jarvis/
-├── app/
-│   ├── layout.tsx          # Root layout — Google Fonts, lang="ka", globals.css
-│   ├── page.tsx            # Root page — auth state listener, view switching
-│   └── auth/callback/      # OAuth callback route (redirects to root)
-├── components/
-│   ├── AuthView.tsx        # Auth screen — Google OAuth + magic link + plan picker
-│   ├── ChatView.tsx        # Full chat UI — sidebar, messages, paywall, theme toggle
-│   └── GeorgianFlag.tsx    # Animated waving Georgian flag (reusable)
-├── lib/
-│   ├── supabase.ts         # Typed Supabase singleton + constants (URLs, FREE_LIMIT, RESET_MS)
-│   └── database.types.ts   # Hand-written DB types for Supabase typed client
-└── styles/
-    └── globals.css         # All CSS — dark/light themes, cyberpunk aesthetic
-```
+The **JARVIS App** workflow starts the Next.js dev server automatically (`pnpm --filter @workspace/jarvis run dev`).
 
-## Architecture decisions
+## Required secrets
 
-- All AI calls route through `SUPABASE_URL/functions/v1/Jarvis-chat` — Anthropic is never called directly from the browser.
-- Free trial is tracked in the `trial_usage` Supabase table (5 messages per 8-hour window), checked on every send.
-- Supabase client is a typed singleton (`createClient<Database>`) — `database.types.ts` defines the shape manually since there is no auto-generated schema.
-- Theme (dark/light) is persisted in `localStorage` under `jarvis_theme`; applied as `body.light` class. Initialized in root `page.tsx` to avoid FOUC.
-- Conversation history is kept in a `useRef` (not state) to avoid re-renders on every message and to always have the latest value during async send.
-
-## Product
-
-- Georgian-language chat interface with animated waving flag and cyberpunk dark aesthetic.
-- Supabase Auth: Google OAuth and email magic link.
-- Free trial: 5 messages / 8 hours; paywall card appears with Pro (₾20/mo) and Max (₾40/mo) upgrade options.
-- Subscription status is checked in the `subscriptions` table (`status = 'active'`).
-- `subscribe()` creates a `pending` subscription; redirect to payment provider (Stripe/BOG) is a TODO stub.
-- Light/dark theme toggle with star animation.
-- File attachment support (UI only — filename shown in message; no upload to storage yet).
-- Chat history loaded from `chat_messages` table on login (last 20 messages).
-- "ჯარვისის შექმნის ისტორია" sidebar item loads a hardcoded demo story conversation.
-
-## Environment variables
-
-| Variable | Description |
+| Secret | Purpose |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable anon key |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key (browser) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side Supabase writes (usage_stats) |
+| `ANTHROPIC_API_KEY` | Claude API (Haiku + Sonnet) |
+
+## Smart model routing (`artifacts/jarvis/app/api/chat/route.ts`)
+
+- Simple messages → `claude-haiku-4-5-20251001`
+- Code / analysis / >500 chars → `claude-sonnet-5-20260630`
+- PRO plan: max 10 Sonnet requests/day
+- MAX plan: unlimited Sonnet
+- System prompt is cached with `cache_control: { type: "ephemeral" }`
+
+## Pending Supabase migration
+
+Run `artifacts/jarvis/supabase/migrations/20260719_usage_stats.sql` in the Supabase Dashboard SQL editor to create the `usage_stats` table (required for routing logs and PRO daily cap).
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-- The Supabase Edge Function `Jarvis-chat` must be deployed to the Supabase project for AI responses to work. Until then, the app falls back to a "not deployed" message.
-- Payment redirect URLs in `subscribe()` (ChatView.tsx) are stub TODOs — replace with real Stripe/BOG Pay links before going live.
-- `database.types.ts` must be updated whenever new Supabase tables/columns are added, otherwise Supabase queries will lose type safety.
-- Next.js 14 requires React 18 — the workspace catalog pins React 19 for Expo; `@workspace/jarvis` pins its own React 18 explicitly.
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Keep existing Georgian-language UI and code structure
+- Do not restructure or migrate away from the existing monorepo layout
