@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import GeorgianFlag from './GeorgianFlag';
+import UpgradeModal from './UpgradeModal';
+import type { LimitType } from '@/lib/free-tier';
 import {
   getSupabase,
   FREE_LIMIT,
@@ -24,6 +26,14 @@ interface Props {
   onLogout: () => void;
 }
 
+// Thrown by callJarvisAI when the server returns 429 (free-tier limit hit)
+class FreeTierLimitError extends Error {
+  constructor(public readonly limitType: LimitType) {
+    super('free_tier_limit');
+    this.name = 'FreeTierLimitError';
+  }
+}
+
 function msToHm(ms: number): string {
   const totalMin = Math.max(0, Math.ceil(ms / 60000));
   const h = Math.floor(totalMin / 60);
@@ -40,6 +50,7 @@ export default function ChatView({ user, onLogout }: Props) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [paywall, setPaywall] = useState<PaywallState | null>(null);
+  const [upgradeModal, setUpgradeModal] = useState<{ limitType: LimitType } | null>(null);
   const [inputText, setInputText] = useState('');
   const [isLight, setIsLight] = useState(false);
 
@@ -237,6 +248,12 @@ export default function ChatView({ user, onLogout }: Props) {
       }),
     });
 
+    // Free-tier limit hit — show upgrade modal instead of an error message
+    if (response.status === 429) {
+      const data = await response.json().catch(() => ({}));
+      throw new FreeTierLimitError((data.limitType as LimitType) ?? 'daily');
+    }
+
     if (!response.ok) {
       const err = await response.text();
       throw new Error('API Error: ' + err);
@@ -290,15 +307,20 @@ export default function ChatView({ user, onLogout }: Props) {
         data: { session },
       } = await sb.auth.getSession();
 
-      let reply: string;
+      let reply = '';
       try {
         reply = await callJarvisAI(session!);
       } catch (apiErr: unknown) {
+        if (apiErr instanceof FreeTierLimitError) {
+          // Remove the pending user message from history and show the upgrade modal
+          conversationHistory.current.pop();
+          setIsTyping(false);
+          setUpgradeModal({ limitType: apiErr.limitType });
+          return; // outer finally still runs (isSending reset, focus)
+        }
         const msg = apiErr instanceof Error ? apiErr.message : String(apiErr);
-        console.warn('Edge Function not deployed yet, using fallback:', msg);
-        reply =
-          'Edge Function ჯერ არ არის deploy-ირებული. გთხოვთ გამართოთ Supabase Edge Function "jarvis-chat". დეტალები: ' +
-          msg;
+        console.warn('API error:', msg);
+        reply = 'შეცდომა მოხდა. სცადეთ ხელახლა. (' + msg + ')';
       }
 
       setIsTyping(false);
@@ -565,6 +587,15 @@ export default function ChatView({ user, onLogout }: Props) {
           </div>
         </div>
       </div>
+
+      {/* Upgrade modal — shown when server returns 429 free-tier limit */}
+      {upgradeModal && (
+        <UpgradeModal
+          limitType={upgradeModal.limitType}
+          onClose={() => setUpgradeModal(null)}
+          onSubscribe={(plan) => subscribe(plan)}
+        />
+      )}
     </div>
   );
 }

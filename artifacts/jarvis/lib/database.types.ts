@@ -122,6 +122,8 @@ export interface Database {
           model_used: string;
           cache_hit: boolean;
           tokens_saved: number;
+          request_type: 'code' | 'regular';
+          hour_bucket: string | null;
           created_at: string;
         };
         Insert: {
@@ -130,6 +132,8 @@ export interface Database {
           model_used: string;
           cache_hit?: boolean;
           tokens_saved?: number;
+          request_type?: 'code' | 'regular';
+          hour_bucket?: string | null;
           created_at?: string;
         };
         Update: {
@@ -138,6 +142,8 @@ export interface Database {
           model_used?: string;
           cache_hit?: boolean;
           tokens_saved?: number;
+          request_type?: 'code' | 'regular';
+          hour_bucket?: string | null;
           created_at?: string;
         };
         Relationships: [];

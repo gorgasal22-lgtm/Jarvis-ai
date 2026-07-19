@@ -3,6 +3,15 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
 import { JARVIS_1_API_ID, JARVIS_2_API_ID, toDisplayLabel, isSmart } from '@/lib/jarvis-models';
+import {
+  isCodeRequest,
+  georgianDayStart,
+  currentHourBucket,
+  FREE_DAILY_CODE_LIMIT,
+  FREE_DAILY_MSG_LIMIT,
+  FREE_HOURLY_LIMIT,
+  type LimitType,
+} from '@/lib/free-tier';
 
 // ─── Internal model IDs (never sent to the client) ─────────────────────────
 const HAIKU_MODEL  = JARVIS_1_API_ID;
@@ -10,15 +19,15 @@ const SONNET_MODEL = JARVIS_2_API_ID;
 
 const SONNET_DAILY_LIMIT_PRO = 10; // PRO plan: max 10 Sonnet requests/day
 
-// ─── Complexity signals ─────────────────────────────────────────────────────
-const CODE_RE     = /```|<code|def |function |class |import |require\(|SELECT |FROM |WHERE /i;
-const ANALYSIS_RE = /analyz|explain|compare|evaluat|summariz|research|investigat|architect|design pattern/i;
+// ─── Complexity signals (for smart routing) ─────────────────────────────────
+const COMPLEXITY_RE  = /```|<code|def |function |class |import |require\(|SELECT |FROM |WHERE /i;
+const ANALYSIS_RE    = /analyz|explain|compare|evaluat|summariz|research|investigat|architect|design pattern/i;
 
 function isComplex(text: string): boolean {
-  return text.length > 500 || CODE_RE.test(text) || ANALYSIS_RE.test(text);
+  return text.length > 500 || COMPLEXITY_RE.test(text) || ANALYSIS_RE.test(text);
 }
 
-// ─── Supabase admin (service-role, bypasses RLS for server-side writes) ────
+// ─── Supabase admin (service-role, bypasses RLS for server-side writes) ─────
 function getSupabaseAdmin() {
   const url        = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -26,8 +35,7 @@ function getSupabaseAdmin() {
   return createClient<Database>(url, serviceKey, { auth: { persistSession: false } });
 }
 
-// ─── Verify the caller's JWT and return their user ID ──────────────────────
-// Uses the anon client so Supabase validates the token with its own secret.
+// ─── Verify the caller's JWT and return their user ID ───────────────────────
 async function verifyToken(token: string): Promise<string | null> {
   const url     = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -39,8 +47,7 @@ async function verifyToken(token: string): Promise<string | null> {
   return data.user.id;
 }
 
-// ─── Plan check ─────────────────────────────────────────────────────────────
-// Checks profiles.plan first (as specified), falls back to subscriptions.
+// ─── Plan check ──────────────────────────────────────────────────────────────
 async function getUserPlan(
   sb: ReturnType<typeof getSupabaseAdmin>,
   userId: string,
@@ -63,7 +70,48 @@ async function getUserPlan(
   return null;
 }
 
-// ─── Daily Sonnet usage count ────────────────────────────────────────────────
+// ─── Free-tier limit check ───────────────────────────────────────────────────
+// Runs three parallel count queries; returns the limit type hit, or null if ok.
+async function checkFreeTierLimits(
+  sb: ReturnType<typeof getSupabaseAdmin>,
+  userId: string,
+  requestType: 'code' | 'regular',
+): Promise<LimitType | null> {
+  const dayStart  = georgianDayStart().toISOString();
+  const hourStart = currentHourBucket().toISOString();
+
+  const [hourlyRes, dailyCodeRes, dailyTotalRes] = await Promise.all([
+    // Hourly: all request types
+    sb
+      .from('usage_stats')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .gte('hour_bucket', hourStart),
+
+    // Daily code requests
+    sb
+      .from('usage_stats')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('request_type', 'code')
+      .gte('created_at', dayStart),
+
+    // Daily total requests
+    sb
+      .from('usage_stats')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .gte('created_at', dayStart),
+  ]);
+
+  // Order: hourly → code daily → total daily
+  if ((hourlyRes.count ?? 0) >= FREE_HOURLY_LIMIT)                            return 'hourly';
+  if (requestType === 'code' && (dailyCodeRes.count ?? 0) >= FREE_DAILY_CODE_LIMIT) return 'code';
+  if ((dailyTotalRes.count ?? 0) >= FREE_DAILY_MSG_LIMIT)                     return 'daily';
+  return null;
+}
+
+// ─── Daily Sonnet count (PRO cap) ────────────────────────────────────────────
 async function getDailySonnetCount(
   sb: ReturnType<typeof getSupabaseAdmin>,
   userId: string,
@@ -81,10 +129,16 @@ async function getDailySonnetCount(
   return count ?? 0;
 }
 
-// ─── Log usage (fire-and-forget, never blocks the response) ─────────────────
+// ─── Log usage (fire-and-forget) ─────────────────────────────────────────────
 function logUsage(
   sb: ReturnType<typeof getSupabaseAdmin>,
-  opts: { userId: string; modelUsed: string; cacheHit: boolean; tokensSaved: number },
+  opts: {
+    userId: string;
+    modelUsed: string;
+    cacheHit: boolean;
+    tokensSaved: number;
+    requestType: 'code' | 'regular';
+  },
 ) {
   sb.from('usage_stats')
     .insert({
@@ -92,6 +146,8 @@ function logUsage(
       model_used:   opts.modelUsed,
       cache_hit:    opts.cacheHit,
       tokens_saved: opts.tokensSaved,
+      request_type: opts.requestType,
+      hour_bucket:  currentHourBucket().toISOString(),
     })
     .then(({ error }) => {
       if (error) console.error('[usage_stats] insert error:', error.message);
@@ -101,15 +157,12 @@ function logUsage(
 // ─── POST /api/chat ──────────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
   try {
-    // ── Authenticate caller via JWT ────────────────────────────────────────
-    // userId is ALWAYS derived from the verified token, never from the body.
+    // ── 1. Authenticate via JWT ────────────────────────────────────────────
     const authHeader = req.headers.get('authorization') ?? '';
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    const token      = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    const userId     = token ? await verifyToken(token) : null;
 
-    const userId = token ? await verifyToken(token) : null;
-    // Unauthenticated callers are allowed but capped to Haiku only.
-
-    // ── Parse body ─────────────────────────────────────────────────────────
+    // ── 2. Parse body ──────────────────────────────────────────────────────
     const body = await req.json();
     const { messages, systemPrompt }: {
       messages: { role: string; content: string }[];
@@ -125,52 +178,58 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'ANTHROPIC_API_KEY not configured' }, { status: 500 });
     }
 
-    // ── Smart routing ──────────────────────────────────────────────────────
+    // ── 3. Classify request ────────────────────────────────────────────────
     const lastUserText = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+    const requestType: 'code' | 'regular' = isCodeRequest(lastUserText) ? 'code' : 'regular';
+
+    // ── 4. Plan check + free-tier limits ──────────────────────────────────
+    const sb   = getSupabaseAdmin();
+    const plan = userId ? await getUserPlan(sb, userId) : null;
+
+    if (userId && plan === null) {
+      // Free user — enforce limits before touching Claude
+      const limitHit = await checkFreeTierLimits(sb, userId, requestType);
+      if (limitHit) {
+        return NextResponse.json(
+          { error: 'free_tier_limit', limitType: limitHit },
+          { status: 429 },
+        );
+      }
+    }
+
+    // ── 5. Smart model routing ─────────────────────────────────────────────
     let model         = HAIKU_MODEL;
     let routingReason = 'simple';
 
     if (isComplex(lastUserText)) {
       if (!userId) {
-        // Unauthenticated: complex prompt but no verified identity → Haiku
         model         = HAIKU_MODEL;
         routingReason = 'unauthenticated';
-      } else {
-        // Authenticated: check paid plan before granting Sonnet
-        const sb   = getSupabaseAdmin();
-        const plan = await getUserPlan(sb, userId);
-
-        if (plan === 'max') {
-          // MAX plan: unlimited Sonnet
+      } else if (plan === 'max') {
+        model         = SONNET_MODEL;
+        routingReason = 'complex';
+      } else if (plan === 'pro') {
+        const count = await getDailySonnetCount(sb, userId);
+        if (count < SONNET_DAILY_LIMIT_PRO) {
           model         = SONNET_MODEL;
           routingReason = 'complex';
-        } else if (plan === 'pro') {
-          // PRO plan: Sonnet up to daily cap
-          const count = await getDailySonnetCount(sb, userId);
-          if (count < SONNET_DAILY_LIMIT_PRO) {
-            model         = SONNET_MODEL;
-            routingReason = 'complex';
-          } else {
-            model         = HAIKU_MODEL;
-            routingReason = 'pro_daily_limit_reached';
-          }
         } else {
-          // Free / unknown plan: Haiku only
           model         = HAIKU_MODEL;
-          routingReason = 'no_paid_plan';
+          routingReason = 'pro_daily_limit_reached';
         }
+      } else {
+        model         = HAIKU_MODEL;
+        routingReason = 'no_paid_plan';
       }
     }
 
-    // ── Build request with prompt caching ──────────────────────────────────
+    // ── 6. Call Claude with prompt caching ────────────────────────────────
     const client = new Anthropic({ apiKey });
 
     const systemText =
       systemPrompt ??
       'შენ ხარ JARVIS — საქართველოს AI ასისტენტი. პასუხობ ქართულად, ზუსტად და მეგობრულად.';
 
-    // cache_control marks the system prompt for Anthropic prompt caching,
-    // reducing latency and cost on repeated requests with the same prompt.
     const systemWithCache = [
       {
         type: 'text' as const,
@@ -191,7 +250,7 @@ export async function POST(req: NextRequest) {
       messages:   anthropicMessages,
     });
 
-    // ── Detect cache hit ───────────────────────────────────────────────────
+    // ── 7. Cache telemetry ────────────────────────────────────────────────
     const usage = response.usage as Anthropic.Usage & {
       cache_read_input_tokens?:     number;
       cache_creation_input_tokens?: number;
@@ -200,20 +259,19 @@ export async function POST(req: NextRequest) {
     const cacheCreationTokens = usage.cache_creation_input_tokens ?? 0;
     const cacheHit            = cacheReadTokens > 0;
 
-    // ── Log usage (authenticated users only) ──────────────────────────────
+    // ── 8. Log usage ──────────────────────────────────────────────────────
     if (userId) {
-      logUsage(getSupabaseAdmin(), {
+      logUsage(sb, {
         userId,
         modelUsed:   model,
         cacheHit,
         tokensSaved: cacheReadTokens,
+        requestType,
       });
     }
 
-    // ── Return ─────────────────────────────────────────────────────────────
-    const reply = response.content[0]?.type === 'text' ? response.content[0].text : '';
-
-    // User-facing model name — never exposes the internal Anthropic model ID
+    // ── 9. Return ─────────────────────────────────────────────────────────
+    const reply        = response.content[0]?.type === 'text' ? response.content[0].text : '';
     const modelDisplay = toDisplayLabel(model);
 
     return NextResponse.json({

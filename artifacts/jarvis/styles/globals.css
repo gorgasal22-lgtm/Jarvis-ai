@@ -394,3 +394,60 @@ body.light .last-chat-item:hover{ color:#1c1a17; }
 body.light .paywall-card{ background:#ffffff; }
 body.light .paywall-plan{ background:#f4f1ea; border-color:#e4ded0; }
 body.light .typing-indicator{ background:#ffffff; border-color:#e4ded0; }
+
+/* ── Upgrade modal ─────────────────────────────────────────────────────────── */
+.upgrade-overlay{
+  position:fixed; inset:0; z-index:1000;
+  background:rgba(0,0,0,0.72);
+  display:flex; align-items:center; justify-content:center;
+  padding:16px;
+  animation:fadeIn .18s ease;
+}
+@keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+
+.upgrade-modal{
+  background:var(--panel,#1c1a17);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;
+  padding:28px 24px 22px;
+  width:100%; max-width:340px;
+  display:flex; flex-direction:column; gap:10px;
+  animation:slideUp .2s ease;
+}
+@keyframes slideUp{ from{transform:translateY(12px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+.upgrade-title{
+  font-size:18px; font-weight:700; color:var(--gold,#c9a84c);
+  text-align:center; letter-spacing:.02em;
+}
+.upgrade-body{
+  font-size:14px; font-weight:600; color:#f0ece4;
+  text-align:center; line-height:1.5;
+}
+.upgrade-sub{
+  font-size:12px; color:var(--muted,#7a7670);
+  text-align:center; line-height:1.5; margin-bottom:4px;
+}
+
+.upgrade-buttons{
+  display:flex; flex-direction:column; gap:8px; margin-top:4px;
+}
+
+.upgrade-btn{
+  width:100%; padding:11px 16px;
+  border:none; border-radius:10px;
+  font-size:14px; font-weight:700; cursor:pointer;
+  font-family:'Noto Sans Georgian',sans-serif;
+  transition:opacity .15s, transform .1s;
+}
+.upgrade-btn:hover{ opacity:.88; transform:translateY(-1px); }
+.upgrade-btn:active{ transform:translateY(0); }
+
+.upgrade-btn--pro{ background:#c8102e; color:#fff; }
+.upgrade-btn--max{ background:rgba(201,168,76,.15); color:var(--gold,#c9a84c); border:1px solid var(--gold,#c9a84c); }
+.upgrade-btn--dismiss{ background:transparent; color:var(--muted,#7a7670); font-weight:400; font-size:13px; }
+
+/* light-mode overrides */
+body.light .upgrade-modal{ background:#ffffff; border-color:#e4ded0; }
+body.light .upgrade-body{ color:#1c1a17; }
+body.light .upgrade-btn--max{ background:rgba(200,16,46,.08); color:#c8102e; border-color:#c8102e; }
