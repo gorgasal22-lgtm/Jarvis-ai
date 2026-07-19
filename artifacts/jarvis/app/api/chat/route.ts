@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
+import { JARVIS_1_API_ID, JARVIS_2_API_ID, toDisplayLabel, isSmart } from '@/lib/jarvis-models';
 
-// ─── Models ────────────────────────────────────────────────────────────────
-const HAIKU_MODEL  = 'claude-haiku-4-5-20251001';
-const SONNET_MODEL = 'claude-sonnet-5-20260630';
+// ─── Internal model IDs (never sent to the client) ─────────────────────────
+const HAIKU_MODEL  = JARVIS_1_API_ID;
+const SONNET_MODEL = JARVIS_2_API_ID;
 
 const SONNET_DAILY_LIMIT_PRO = 10; // PRO plan: max 10 Sonnet requests/day
 
@@ -212,10 +213,13 @@ export async function POST(req: NextRequest) {
     // ── Return ─────────────────────────────────────────────────────────────
     const reply = response.content[0]?.type === 'text' ? response.content[0].text : '';
 
+    // User-facing model name — never exposes the internal Anthropic model ID
+    const modelDisplay = toDisplayLabel(model);
+
     return NextResponse.json({
       reply,
-      model,
-      routing: { reason: routingReason, isComplex: model === SONNET_MODEL },
+      model:   modelDisplay,
+      routing: { reason: routingReason, isSmart: isSmart(model) },
       cache:   { hit: cacheHit, readTokens: cacheReadTokens, creationTokens: cacheCreationTokens, tokensSaved: cacheReadTokens },
       usage:   { inputTokens: usage.input_tokens, outputTokens: usage.output_tokens },
     });
