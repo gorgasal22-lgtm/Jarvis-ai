@@ -229,9 +229,43 @@ body{
 .chat-main{ flex:1; display:flex; flex-direction:column; min-width:0; }
 .chat-topbar{
   height:60px; flex-shrink:0; display:flex; align-items:center; justify-content:space-between;
-  padding:0 18px; border-bottom:1px solid var(--line); background:var(--bg);
+  padding:0 16px;
+  margin:10px 12px 0;
+  background:#0a0a0a;
+  border:1px solid rgba(255,255,255,0.09);
+  border-radius:14px;
 }
-.topbar-left{ display:flex; align-items:center; gap:10px; }
+
+/* ── Topbar brand (center) ── */
+.topbar-brand{
+  position:relative;
+  display:flex; align-items:center; gap:8px;
+  /* wide enough for the wave SVG to sit behind the text */
+  min-width:200px; justify-content:center;
+}
+.topbar-wave{
+  position:absolute;
+  width:280px; height:60px;
+  left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.topbar-jarvis-text{
+  font-family:'Orbitron',sans-serif;
+  font-weight:700; font-size:16px;
+  letter-spacing:3px; color:#ffffff;
+  position:relative; z-index:1;
+}
+.topbar-ai-badge{
+  font-family:'Orbitron',sans-serif;
+  font-size:10px; font-weight:700; letter-spacing:1px;
+  background:#c0392b; color:#ffffff;
+  padding:3px 7px; border-radius:5px;
+  position:relative; z-index:1;
+}
+
+/* Hamburger always visible in the new navbar layout */
+.topbar-hamburger{ display:flex !important; }
 
 .chat-scroll{ flex:1; overflow-y:auto; padding:30px 18px 10px; display:flex; flex-direction:column; align-items:center; }
 .chat-scroll::-webkit-scrollbar{ width:6px; }
@@ -380,7 +414,8 @@ body.light .history-item{ color:#5a564c; }
 body.light .history-item:hover, body.light .history-item.active{ background:#eee8da; color:#1c1a17; }
 body.light .sidebar-action{ color:#5a564c; }
 body.light .sidebar-action:hover{ background:#eee8da; color:#1c1a17; }
-body.light .chat-topbar{ background:#f4f1ea; border-color:#e4ded0; }
+body.light .chat-topbar{ background:#111111; border-color:rgba(255,255,255,0.10); }
+body.light .topbar-jarvis-text{ color:#ffffff; }
 body.light .brand-wordmark{ color:#1c1a17; }
 body.light .msg.ai{ background:#ffffff; border-color:#e4ded0; color:#1c1a17; }
 body.light .msg.user{ background:#c8102e; color:#fff; }

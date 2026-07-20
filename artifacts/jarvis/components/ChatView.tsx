@@ -456,23 +456,32 @@ export default function ChatView({ user, onLogout }: Props) {
       <div className="chat-main">
         {/* Topbar */}
         <div className="chat-topbar">
-          <div className="topbar-left">
-            {/* Hamburger — always visible on mobile (hidden on desktop via CSS) */}
-            <button
-              className="icon-btn mobile-hamburger"
-              aria-label="მენიუ"
-              onClick={() => setSidebarCollapsed((prev) => !prev)}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <line x1="4" y1="7" x2="20" y2="7" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <line x1="4" y1="17" x2="20" y2="17" />
-              </svg>
-            </button>
-            <div className="brand-wordmark" style={{ fontSize: '15px' }}>
-              JARVIS<span className="ai-badge" style={{ fontSize: '12px' }}>A.I</span>
-            </div>
+          {/* Left: hamburger — keeps existing toggle functionality */}
+          <button
+            className="icon-btn mobile-hamburger topbar-hamburger"
+            aria-label="მენიუ"
+            onClick={() => setSidebarCollapsed((prev) => !prev)}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+
+          {/* Center: wavy red line + JARVIS + A.I badge */}
+          <div className="topbar-brand">
+            <svg viewBox="0 0 280 60" fill="none" className="topbar-wave" aria-hidden="true">
+              <path
+                d="M0 30 C40 30, 60 5, 100 30 C140 55, 160 30, 200 30 C240 30, 260 30, 280 30"
+                stroke="#c0392b" strokeWidth="2" fill="none"
+              />
+            </svg>
+            <span className="topbar-jarvis-text">JARVIS</span>
+            <span className="topbar-ai-badge">A.I</span>
           </div>
+
+          {/* Right: Georgian flag */}
           <GeorgianFlag width={30} height={21} />
         </div>
 
