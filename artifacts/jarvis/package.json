@@ -11,9 +11,12 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.1",
     "@supabase/supabase-js": "^2.45.0",
+    "autoprefixer": "^10.5.4",
     "next": "^14.2.21",
+    "postcss": "^8.5.25",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "tailwindcss": "catalog:"
   },
   "devDependencies": {
     "@types/node": "^20",

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { getSupabase } from '@/lib/supabase';
 import AuthView from '@/components/AuthView';
-import ChatView from '@/components/ChatView';
+import ChatInterface from '@/components/ChatInterface';
 
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
@@ -70,7 +70,7 @@ export default function Home() {
 
       {/* Chat view — visible when user is authenticated */}
       {user && (
-        <ChatView
+        <ChatInterface
           user={user}
           onLogout={() => setUser(null)}
         />
