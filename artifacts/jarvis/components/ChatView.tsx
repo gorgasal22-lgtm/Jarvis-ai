@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import GeorgianFlag from './GeorgianFlag';
+import AgentView from './AgentView';
 import {
   getSupabase,
   JARVIS_FUNCTION_URL,
@@ -26,7 +27,7 @@ interface Props {
 }
 
 // ── Language support ───────────────────────────────────────────────────────────
-type Lang = 'ka' | 'en' | 'ru';
+export type Lang = 'ka' | 'en' | 'ru';
 const LANGS: Lang[] = ['ka', 'en', 'ru'];
 
 const T: Record<Lang, {
@@ -115,6 +116,7 @@ export default function ChatView({ user, onLogout }: Props) {
   const [paywall, setPaywall] = useState<PaywallState | null>(null);
   const [inputText, setInputText] = useState('');
   const [lang, setLang] = useState<Lang>('ka');
+  const [showAgent, setShowAgent] = useState(false);
 
   // ── Non-reactive refs (preserve exactly from original) ────────────────────
   const conversationHistory = useRef<{ role: string; content: string }[]>([]);
@@ -199,6 +201,12 @@ export default function ChatView({ user, onLogout }: Props) {
     setPaywall(null);
     conversationHistory.current = [];
     if (window.innerWidth <= 860) setSidebarCollapsed(true);
+  }
+
+  function startAgentTask(prompt: string) {
+    setShowAgent(false);
+    setInputText(prompt);
+    window.setTimeout(() => chatInputRef.current?.focus(), 0);
   }
 
   // ── JARVIS STORY (demo conversation) ─────────────────────────────────────
@@ -399,6 +407,16 @@ export default function ChatView({ user, onLogout }: Props) {
   // ── RENDER ────────────────────────────────────────────────────────────────
   const isEmpty = messages.length === 0;
 
+  if (showAgent) {
+    return (
+      <AgentView
+        lang={lang}
+        onBack={() => setShowAgent(false)}
+        onStart={startAgentTask}
+      />
+    );
+  }
+
   return (
     <div className="view active" id="view-chat">
       {/* ── Mobile backdrop — closes drawer on tap ── */}
@@ -491,9 +509,9 @@ export default function ChatView({ user, onLogout }: Props) {
               className="topbar-flag-btn"
               aria-label={T[lang].switchLang}
             >
-              <GeorgianFlag width={44} height={31} />
+            <GeorgianFlag width={44} height={31} variant={lang} />
             </button>
-            <button type="button" className="agent-btn" aria-label="Agent">
+            <button type="button" className="agent-btn" aria-label="Agent" onClick={() => setShowAgent(true)}>
               <span aria-hidden="true">⚙️</span> Agent
             </button>
           </div>
@@ -504,7 +522,7 @@ export default function ChatView({ user, onLogout }: Props) {
           {/* Empty state */}
           {isEmpty && !paywall && (
             <div className="chat-empty">
-              <GeorgianFlag width={64} height={46} className="empty-flag" />
+              <GeorgianFlag width={64} height={46} className="empty-flag" variant={lang} />
               <div className="empty-greeting ka">{T[lang].greeting}</div>
             </div>
           )}

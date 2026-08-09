@@ -5,9 +5,26 @@ interface Props {
   height: number;
   className?: string;
   style?: React.CSSProperties;
+  variant?: 'ka' | 'en' | 'ru';
 }
 
-export default function GeorgianFlag({ width, height, className, style }: Props) {
+export default function GeorgianFlag({ width, height, className, style, variant = 'ka' }: Props) {
+  if (variant !== 'ka') {
+    const flag = variant === 'en' ? '🇺🇲' : '🇷🇺';
+    const label = variant === 'en' ? 'English' : 'Русский';
+
+    return (
+      <span
+        className={`flag-emoji${className ? ' ' + className : ''}`}
+        style={{ width, height, ...style }}
+        role="img"
+        aria-label={label}
+      >
+        {flag}
+      </span>
+    );
+  }
+
   return (
     <div
       className={`flag3d${className ? ' ' + className : ''}`}
