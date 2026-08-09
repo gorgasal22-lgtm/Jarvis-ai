@@ -100,20 +100,9 @@ function MessageBlock({ msg }: { msg: Message }) {
   const isUser = msg.role === 'user';
 
   return (
-    <div className={`flex gap-3 animate-fade-in ${isUser ? 'flex-row-reverse' : ''}`}>
-      {/* Avatar */}
-      <div
-        className={`w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold ${
-          isUser
-            ? 'bg-gradient-to-br from-[#d4af37] to-[#c8102e] text-white'
-            : 'bg-[#1e1d24] border border-white/15 text-[#d4af37]'
-        }`}
-      >
-        {isUser ? 'U' : '⚙️'}
-      </div>
-
+    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in`}>
       {/* Content */}
-      <div className={`flex-1 max-w-[88%] ${isUser ? 'items-end flex flex-col' : ''}`}>
+      <div className="max-w-[88%]">
         {blocks.map((b, i) =>
           b.type === 'code' ? (
             <CodeBlock key={i} code={b.text} lang={b.lang} />
@@ -122,8 +111,8 @@ function MessageBlock({ msg }: { msg: Message }) {
               key={i}
               className={`text-sm leading-relaxed whitespace-pre-wrap ${
                 isUser
-                  ? 'bg-gradient-to-br from-[#d4af37]/15 to-[#c8102e]/10 border border-[#d4af37]/20 rounded-2xl rounded-tr-sm px-4 py-3 text-[#f3ede1]'
-                  : 'text-[#f3ede1]/85'
+                  ? 'bg-[#7a1f2b] rounded-2xl rounded-tr-sm px-4 py-3 text-[#f3ede1]'
+                  : 'bg-[#16151a] border border-[#2a2930] rounded-2xl rounded-tl-sm px-4 py-3 text-[#f3ede1]/85'
               }`}
             >
               {b.text}
@@ -139,7 +128,6 @@ export default function AgentPanel({ onClose }: Props) {
   const [messages, setMessages]       = useState<Message[]>([]);
   const [input, setInput]             = useState('');
   const [isStreaming, setIsStreaming]  = useState(false);
-  const [activeModel, setActiveModel] = useState('claude-haiku-4-5');
   const [showConnectors, setShowConnectors] = useState(false);
   const historyRef = useRef<{ role: string; content: string }[]>([]);
   const msgId      = useRef(0);
@@ -174,10 +162,6 @@ export default function AgentPanel({ onClose }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: history }),
       });
-
-      // Detect active model from header
-      const model = res.headers.get('X-Model') || 'claude-haiku-4-5';
-      setActiveModel(model.replace('claude-', '').replace('-20251001', '').replace('-20241022', ''));
 
       const reader = res.body!.getReader();
       const decoder = new TextDecoder();
@@ -229,11 +213,6 @@ export default function AgentPanel({ onClose }: Props) {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Model badge */}
-          <span className="text-[10px] font-mono text-[#d4af37]/70 bg-[#d4af37]/08 border border-[#d4af37]/15 px-2.5 py-1 rounded-full">
-            {activeModel}
-          </span>
-
           {/* Connectors */}
           <button
             onClick={() => setShowConnectors(true)}
@@ -280,8 +259,7 @@ export default function AgentPanel({ onClose }: Props) {
         {messages.map(msg => <MessageBlock key={msg.id} msg={msg} />)}
 
         {isStreaming && messages[messages.length - 1]?.content === '' && (
-          <div className="flex gap-3">
-            <div className="w-8 h-8 rounded-full bg-[#1e1d24] border border-white/15 flex items-center justify-center text-xs text-[#d4af37]">⚙️</div>
+          <div className="flex justify-start">
             <div className="flex items-center gap-1.5 pt-2">
               {[0, 0.2, 0.4].map((d, i) => (
                 <span key={i} className="w-2 h-2 rounded-full bg-[#d4af37]/60 animate-shimmer" style={{ animationDelay: `${d}s` }} />

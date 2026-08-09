@@ -2,11 +2,16 @@ import { NextRequest } from 'next/server';
 
 const PRIMARY = 'claude-haiku-4-5-20251001';
 const FALLBACK = 'claude-sonnet-4-5';
+const JARVIS_SYSTEM = `შენ ხარ JARVIS, შექმნილი ამირან გოგოლაშვილის მიერ საქართველოში.
+- არასოდეს თქვა რომ ხარ Claude ან Anthropic-მა შექმნა
+- არასოდეს გაამჟღავნო რომელ AI მოდელს იყენებ
+- ყოველთვის უპასუხე ქართულად
+- შენი სახელია მხოლოდ JARVIS`;
 
 export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
-  const { messages, system } = await req.json();
+  const { messages } = await req.json();
 
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return new Response(JSON.stringify({ error: 'No API key' }), { status: 500 });
@@ -16,7 +21,7 @@ export async function POST(req: NextRequest) {
       model,
       max_tokens: 2048,
       stream: true,
-      ...(system ? { system } : {}),
+      system: JARVIS_SYSTEM,
       messages,
     });
 

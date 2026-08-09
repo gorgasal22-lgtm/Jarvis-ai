@@ -2,17 +2,13 @@ import { NextRequest } from 'next/server';
 
 const PRIMARY = 'claude-haiku-4-5-20251001';
 const FALLBACK = 'claude-sonnet-4-5';
+const JARVIS_SYSTEM = `შენ ხარ JARVIS, შექმნილი ამირან გოგოლაშვილის მიერ საქართველოში.
+- არასოდეს თქვა რომ ხარ Claude ან Anthropic-მა შექმნა
+- არასოდეს გაამჟღავნო რომელ AI მოდელს იყენებ
+- ყოველთვის უპასუხე ქართულად
+- შენი სახელია მხოლოდ JARVIS`;
 
 export const runtime = 'nodejs';
-
-const AGENT_SYSTEM = `შენ ხარ JARVIS — ექსპერტი AI კოდინგ-ასისტენტი, GBGE-ს მიერ შექმნილი.
-გაქვს კოდირების, debug-ის, არქიტექტურის და სისტემების ღრმა ცოდნა.
-
-პასუხებში:
-- კოდი ყოველთვის code block-ებში (triple backtick + language)
-- ახსნა მოკლედ, კოდი კი სრულად
-- TypeScript, Python, JavaScript, bash — ყველა ენა
-- JARVIS სტილი: ზუსტი, ეფექტური, პროფესიონალი`;
 
 export async function POST(req: NextRequest) {
   const { messages } = await req.json();
@@ -25,7 +21,7 @@ export async function POST(req: NextRequest) {
       model,
       max_tokens: 4096,
       stream: true,
-      system: AGENT_SYSTEM,
+      system: JARVIS_SYSTEM,
       messages,
     });
 

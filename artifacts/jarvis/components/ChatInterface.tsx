@@ -44,7 +44,6 @@ export default function ChatInterface({ user, onLogout }: Props) {
   const [showBackdrop,     setShowBackdrop]      = useState(false);
   const [pendingFiles,     setPendingFiles]      = useState<File[]>([]);
   const [inputText,        setInputText]         = useState('');
-  const [isLight,          setIsLight]           = useState(false);
   const [showAgent,        setShowAgent]         = useState(false);
   const [chatHistory,      setChatHistory]       = useState<string[]>([]);
 
@@ -54,12 +53,6 @@ export default function ChatInterface({ user, onLogout }: Props) {
   const chatScrollRef       = useRef<HTMLDivElement>(null);
   const inputRef            = useRef<HTMLInputElement>(null);
   const fileInputRef        = useRef<HTMLInputElement>(null);
-
-  // Theme
-  useEffect(() => {
-    const saved = localStorage.getItem('jarvis_theme');
-    if (saved === 'light') { setIsLight(true); document.body.classList.add('light'); }
-  }, []);
 
   // Mobile sidebar collapsed by default
   useEffect(() => {
@@ -100,13 +93,6 @@ export default function ChatInterface({ user, onLogout }: Props) {
     const next = !sidebarCollapsed;
     setSidebarCollapsed(next);
     if (window.innerWidth <= 860) setShowBackdrop(!next);
-  };
-
-  const toggleTheme = () => {
-    const next = !isLight;
-    setIsLight(next);
-    document.body.classList.toggle('light', next);
-    localStorage.setItem('jarvis_theme', next ? 'light' : 'dark');
   };
 
   // ── SEND MESSAGE (streams from /api/chat) ─────────────────────────────────
@@ -303,7 +289,7 @@ export default function ChatInterface({ user, onLogout }: Props) {
           ${sidebarCollapsed ? 'ml-0' : 'ml-[240px]'}`}
       >
         {/* Topbar */}
-        <header className="flex items-center gap-3 px-4 py-3 border-b border-white/08 bg-[#0d0d10]/90 backdrop-blur-xl flex-shrink-0 sticky top-0 z-30">
+        <header className="relative flex items-center justify-between gap-3 px-4 py-3 border-b border-white/08 bg-[#0d0d10]/90 backdrop-blur-xl flex-shrink-0 sticky top-0 z-30">
           {/* Hamburger */}
           <button
             onClick={toggleSidebar}
@@ -315,8 +301,8 @@ export default function ChatInterface({ user, onLogout }: Props) {
             </svg>
           </button>
 
-          {/* Brand */}
-          <div className="flex items-center gap-2 flex-shrink-0">
+          {/* Center brand */}
+          <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 flex-shrink-0">
             <span className="text-[#f3ede1] font-bold text-sm tracking-wide">JARVIS</span>
             <span className="text-[9px] font-black text-[#c8102e] bg-[#c8102e]/12 border border-[#c8102e]/25 px-1.5 py-0.5 rounded-full">
               A.I
@@ -325,25 +311,16 @@ export default function ChatInterface({ user, onLogout }: Props) {
 
           <div className="flex-1" />
 
-          {/* Pending files badge */}
-          {pendingFiles.length > 0 && (
-            <span className="text-[11px] bg-[#d4af37]/15 border border-[#d4af37]/25 text-[#d4af37] px-2 py-0.5 rounded-full flex-shrink-0">
-              {pendingFiles.length} file{pendingFiles.length > 1 ? 's' : ''} attached
-            </span>
-          )}
-
-          {/* Theme toggle */}
-          <button
-            onClick={toggleTheme}
-            className="w-8 h-8 flex items-center justify-center rounded-md bg-white/05 hover:bg-white/10 border border-white/08 text-white/45 hover:text-white/80 transition-all flex-shrink-0 text-base"
-            title={isLight ? 'Dark mode' : 'Light mode'}
-          >
-            {isLight ? '🌙' : '☀️'}
-          </button>
-
-          {/* Georgian flag */}
-          <div className="flex-shrink-0">
-            <GeorgianFlag width={46} height={33} />
+          {/* Right flag and Agent button */}
+          <div className="flex flex-col items-center gap-1 flex-shrink-0">
+            <GeorgianFlag width={30} height={20} />
+            <button
+              type="button"
+              onClick={() => setShowAgent(true)}
+              className="rounded-md border border-[#c8102e] bg-[#16151a] px-2 py-0.5 text-[10px] text-[#f3ede1] transition-colors hover:bg-[#7a1f2b]"
+            >
+              ⚙️ Agent
+            </button>
           </div>
         </header>
 
@@ -355,9 +332,7 @@ export default function ChatInterface({ user, onLogout }: Props) {
           {/* Empty state */}
           {messages.length === 0 && (
             <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-20">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#c8102e]/20 to-[#d4af37]/10 border border-[#d4af37]/15 flex items-center justify-center text-2xl">
-                🤖
-              </div>
+              <GeorgianFlag width={64} height={43} />
               <div>
                 <p className="text-[#d4af37] font-semibold text-xl font-georgian tracking-wide">
                   Jarvis-ი გისმენთ
@@ -388,25 +363,14 @@ export default function ChatInterface({ user, onLogout }: Props) {
           {messages.map(msg => {
             const isUser = msg.role === 'user';
             return (
-              <div key={msg.id} className={`flex gap-3 animate-fade-in ${isUser ? 'flex-row-reverse' : ''}`}>
-                {/* Avatar */}
-                <div
-                  className={`w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold self-start mt-0.5 ${
-                    isUser
-                      ? 'bg-gradient-to-br from-[#d4af37] to-[#c8102e] text-white'
-                      : 'bg-[#1e1d24] border border-white/12 text-[#d4af37] text-sm'
-                  }`}
-                >
-                  {isUser ? initials : '🤖'}
-                </div>
-
+              <div key={msg.id} className={`flex animate-fade-in ${isUser ? 'justify-end' : 'justify-start'}`}>
                 {/* Bubble */}
-                <div className={`max-w-[78%] ${isUser ? 'items-end flex flex-col' : ''}`}>
+                <div className="max-w-[78%]">
                   <div
                     className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
                       isUser
-                        ? 'bg-gradient-to-br from-[#d4af37]/15 to-[#c8102e]/10 border border-[#d4af37]/20 text-[#f3ede1] rounded-tr-sm'
-                        : 'bg-[#16151a] border border-white/08 text-[#f3ede1]/85 rounded-tl-sm'
+                        ? 'bg-[#7a1f2b] text-[#f3ede1] rounded-tr-sm'
+                        : 'bg-[#16151a] border border-[#2a2930] text-[#f3ede1]/85 rounded-tl-sm'
                     }`}
                   >
                     {msg.content || (msg.role === 'ai' && <TypingDots />)}
@@ -418,10 +382,7 @@ export default function ChatInterface({ user, onLogout }: Props) {
 
           {/* Standalone typing indicator */}
           {isTyping && messages.length > 0 && messages[messages.length - 1].content === '' && (
-            <div className="flex gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#1e1d24] border border-white/12 flex items-center justify-center text-sm text-[#d4af37] flex-shrink-0">
-                🤖
-              </div>
+            <div className="flex justify-start">
               <div className="bg-[#16151a] border border-white/08 rounded-2xl rounded-tl-sm">
                 <TypingDots />
               </div>
@@ -491,7 +452,7 @@ export default function ChatInterface({ user, onLogout }: Props) {
           </div>
 
           <p className="text-center text-[10px] text-white/20 mt-2">
-            JARVIS A.I · GBGE · კლოდ claude-haiku-4-5
+            JARVIS A.I · GBGE
           </p>
         </div>
       </div>

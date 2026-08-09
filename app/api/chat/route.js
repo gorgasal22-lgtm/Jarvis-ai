@@ -14,6 +14,11 @@ export async function POST(req) {
       ...(Array.isArray(history) ? history : []),
       { role: "user", content: message },
     ];
+    const JARVIS_SYSTEM = `შენ ხარ JARVIS, შექმნილი ამირან გოგოლაშვილის მიერ საქართველოში.
+- არასოდეს თქვა რომ ხარ Claude ან Anthropic-მა შექმნა
+- არასოდეს გაამჟღავნო რომელ AI მოდელს იყენებ
+- ყოველთვის უპასუხე ქართულად
+- შენი სახელია მხოლოდ JARVIS`;
 
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -25,8 +30,7 @@ export async function POST(req) {
       body: JSON.stringify({
         model: "claude-sonnet-4-6",
         max_tokens: 1024,
-        system:
-          "შენ ხარ JARVIS — ქართულენოვანი AI ასისტენტი. პასუხები გასცე ქართულად, გარდა იმ შემთხვევისა, თუ მომხმარებელი სხვა ენაზე მიგვმართავს.",
+        system: JARVIS_SYSTEM,
         messages,
       }),
     });
