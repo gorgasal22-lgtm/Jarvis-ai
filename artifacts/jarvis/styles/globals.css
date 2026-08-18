@@ -489,4 +489,21 @@ body.light .typing-indicator{ background:#ffffff; border-color:#e4ded0; }
 /* light-mode overrides */
 body.light .upgrade-modal{ background:#ffffff; border-color:#e4ded0; }
 body.light .upgrade-body{ color:#1c1a17; }
-body.light .upgrade-btn--max{ background:rgba(200,16,46,.08); color:#c8102e; border-color:#c8102e; }
+ body.light .upgrade-btn--max{ background:rgba(200,16,46,.08); color:#c8102e; border-color:#c8102e; }
+
+/* Georgian flag: subtle 3D fabric wave, matching the original JARVIS flag treatment. */
+.georgian-flag-wave{
+  transform-origin:50% 50%;
+  transform-style:preserve-3d;
+  animation:georgianFlagWave 3.2s ease-in-out infinite;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));
+}
+@keyframes georgianFlagWave{
+  0%,100%{transform:perspective(180px) rotateY(-7deg) skewY(0deg);}
+  25%{transform:perspective(180px) rotateY(5deg) skewY(-1deg);}
+  50%{transform:perspective(180px) rotateY(10deg) skewY(1deg);}
+  75%{transform:perspective(180px) rotateY(-3deg) skewY(-.5deg);}
+}
+@media(prefers-reduced-motion:reduce){
+  .georgian-flag-wave{animation:none;}
+}

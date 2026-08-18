@@ -289,11 +289,11 @@ export default function ChatInterface({ user, onLogout }: Props) {
           ${sidebarCollapsed ? 'ml-0' : 'ml-[240px]'}`}
       >
         {/* Topbar */}
-        <header className="relative flex items-center justify-between gap-3 px-4 py-3 border-b border-white/08 bg-[#0d0d10]/90 backdrop-blur-xl flex-shrink-0 sticky top-0 z-30">
+        <header className="relative flex items-center justify-between gap-3 px-4 py-3 border-b border-[#2a2930] bg-[#0a0a0c] flex-shrink-0 sticky top-0 z-30">
           {/* Hamburger */}
           <button
             onClick={toggleSidebar}
-            className="w-8 h-8 flex items-center justify-center rounded-md bg-white/05 hover:bg-white/10 border border-white/08 text-white/45 hover:text-white/80 transition-all flex-shrink-0"
+            className="w-8 h-8 flex items-center justify-center rounded-md text-white/65 hover:text-white transition-colors flex-shrink-0"
             aria-label="Toggle sidebar"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="w-4 h-4">
@@ -304,12 +304,12 @@ export default function ChatInterface({ user, onLogout }: Props) {
           {/* Center brand */}
           <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 flex-shrink-0">
             <span className="text-[#f3ede1] font-bold text-sm tracking-wide">JARVIS</span>
-            <span className="text-[9px] font-black text-[#c8102e] bg-[#c8102e]/12 border border-[#c8102e]/25 px-1.5 py-0.5 rounded-full">
+            <span className="text-[9px] font-black text-white bg-[#c8102e] px-1.5 py-0.5 rounded-full">
               A.I
             </span>
           </div>
 
-          <div className="flex-1" />
+          <div className="flex-1" aria-hidden="true" />
 
           {/* Right flag and Agent button */}
           <div className="flex flex-col items-center gap-1 flex-shrink-0">
@@ -331,31 +331,11 @@ export default function ChatInterface({ user, onLogout }: Props) {
         >
           {/* Empty state */}
           {messages.length === 0 && (
-            <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-20">
+            <div className="flex-1 flex flex-col items-center justify-center text-center gap-4 py-20 translate-y-[10%]">
               <GeorgianFlag width={64} height={43} />
-              <div>
-                <p className="text-[#d4af37] font-semibold text-xl font-georgian tracking-wide">
-                  Jarvis-ი გისმენთ
-                </p>
-                <p className="text-white/30 text-sm mt-1">დასვი ნებისმიერი შეკითხვა</p>
-              </div>
-              {/* Quick prompts */}
-              <div className="flex flex-wrap gap-2 justify-center mt-2 max-w-md">
-                {[
-                  'გამარჯობა! ვინ ხარ?',
-                  'დამეხმარე კოდის წერაში',
-                  'ქართული ლიტერატურა',
-                  'AI-ის შესახებ',
-                ].map(p => (
-                  <button
-                    key={p}
-                    onClick={() => { setInputText(p); inputRef.current?.focus(); }}
-                    className="text-xs px-3 py-1.5 rounded-full bg-white/04 hover:bg-white/08 border border-white/08 hover:border-[#d4af37]/25 text-white/45 hover:text-[#d4af37]/90 transition-all"
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
+            <p className="text-[#d4af37] font-semibold text-xl font-georgian tracking-wide">
+              Jarvis-ი გისმენთ
+            </p>
             </div>
           )}
 
@@ -391,7 +371,7 @@ export default function ChatInterface({ user, onLogout }: Props) {
         </div>
 
         {/* ── Input area ── */}
-        <div className="border-t border-white/08 bg-[#0d0d10]/95 backdrop-blur-xl px-4 py-4 flex-shrink-0">
+        <div className="border-t border-[#2a2930] bg-[#0a0a0c] px-4 py-4 flex-shrink-0">
           {/* Pending files */}
           {pendingFiles.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-3">
@@ -412,12 +392,12 @@ export default function ChatInterface({ user, onLogout }: Props) {
             </div>
           )}
 
-          <div className="flex items-center gap-2 max-w-4xl mx-auto">
+          <div className="flex items-center gap-2 w-full rounded-full bg-[#16151a] border border-[#2a2930] px-2 py-1.5">
             {/* File button */}
             <input ref={fileInputRef} type="file" multiple className="hidden" onChange={handleFile} />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/05 hover:bg-white/10 border border-white/08 hover:border-[#d4af37]/25 text-white/40 hover:text-[#d4af37] transition-all flex-shrink-0"
+              className="w-9 h-9 flex items-center justify-center rounded-full text-white/45 hover:text-[#d4af37] transition-colors flex-shrink-0"
               title="ფაილის მიმაგრება"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="w-4 h-4">
@@ -426,7 +406,7 @@ export default function ChatInterface({ user, onLogout }: Props) {
             </button>
 
             {/* Text input */}
-            <div className="relative flex-1">
+            <div className="relative flex-1 min-w-0">
               <input
                 ref={inputRef}
                 type="text"
@@ -435,7 +415,7 @@ export default function ChatInterface({ user, onLogout }: Props) {
                 onKeyDown={handleKey}
                 placeholder="JARVIS-ს შეატყობინეთ..."
                 disabled={isTyping}
-                className="w-full bg-[#16151a] border border-white/10 rounded-xl px-4 py-3 pr-12 text-sm text-[#f3ede1] placeholder-white/25 outline-none focus:border-[#d4af37]/40 focus:ring-2 focus:ring-[#d4af37]/10 transition-all disabled:opacity-50"
+                className="w-full bg-transparent border-0 rounded-xl px-2 py-2.5 text-sm text-[#f3ede1] placeholder-white/35 outline-none focus:ring-0 transition-all disabled:opacity-50"
               />
             </div>
 
@@ -443,7 +423,7 @@ export default function ChatInterface({ user, onLogout }: Props) {
             <button
               onClick={handleSend}
               disabled={isTyping || !inputText.trim()}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-[#d4af37] to-[#c8102e] text-white flex-shrink-0 disabled:opacity-30 disabled:cursor-not-allowed hover:scale-105 transition-all shadow-lg shadow-[#c8102e]/20"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#c8102e] text-white flex-shrink-0 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#a50e27] hover:scale-105 transition-all"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="w-4 h-4">
                 <path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z" />
@@ -451,9 +431,6 @@ export default function ChatInterface({ user, onLogout }: Props) {
             </button>
           </div>
 
-          <p className="text-center text-[10px] text-white/20 mt-2">
-            JARVIS A.I · GBGE
-          </p>
         </div>
       </div>
 
